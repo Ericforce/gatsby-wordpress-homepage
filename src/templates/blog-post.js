@@ -7,6 +7,7 @@ import {
   Box,
   Space,
   Heading,
+  Kicker,
   Text,
   Avatar,
 } from "../components/ui"
@@ -14,49 +15,94 @@ import { avatar as avatarStyle } from "../components/ui.css"
 import * as styles from "./blog-post.css"
 import SEOHead from "../components/head"
 
-export default function BlogPost(props) {
+const fallbackImageStyle = { width: "100%", height: "auto", display: "block" }
+
+export default function BlogPost({ pageContext }) {
+  const post = pageContext?.post
+
+  if (!post) {
+    return (
+      <Layout>
+        <Container>
+          <Box paddingY={5}>
+            <Heading as="h1" center>
+              Blog post not found
+            </Heading>
+          </Box>
+        </Container>
+      </Layout>
+    )
+  }
+
+  const {
+    title,
+    author,
+    date,
+    image,
+    html,
+    categories = [],
+  } = post
+
+  const categoryNames = categories
+    .map((category) => category?.name)
+    .filter(Boolean)
+
   return (
     <Layout>
       <Container>
         <Box paddingY={5}>
+          {categoryNames.length > 0 && (
+            <>
+              <Kicker center as="p">{categoryNames.join(" · ")}</Kicker>
+              <Space size={3} />
+            </>
+          )}
           <Heading as="h1" center>
-            {props.title}
+            {title}
           </Heading>
-          <Space size={4} />
-          {props.author && (
-            <Box center>
-              <Flex>
-                {props.author.avatar &&
-                  (!!props.author.avatar.gatsbyImageData ? (
+          <Space size={3} />
+          {author?.name && (
+            <>
+              <Box center>
+                <Flex gap={2} alignItems="center">
+                  {author.avatar?.gatsbyImageData ? (
                     <Avatar
-                      {...props.author.avatar}
-                      image={props.author.avatar.gatsbyImageData}
+                      alt={author.avatar.alt || author.name}
+                      image={author.avatar.gatsbyImageData}
                     />
-                  ) : (
+                  ) : author.avatar?.url ? (
                     <img
-                      src={props.author.avatar.url}
-                      alt={props.author.name}
+                      src={author.avatar.url}
+                      alt={author.name}
                       className={avatarStyle}
                     />
-                  ))}
-                <Text variant="bold">{props.author.name}</Text>
-              </Flex>
-            </Box>
+                  ) : null}
+                  <Text variant="bold">By {author.name}</Text>
+                </Flex>
+              </Box>
+              <Space size={3} />
+            </>
           )}
-          <Space size={4} />
-          <Text center>{props.date}</Text>
-          <Space size={4} />
-          {props.image && (
-            <GatsbyImage
-              alt={props.image.alt}
-              image={props.image.gatsbyImageData}
+          {date && (
+            <>
+              <Text center>{date}</Text>
+              <Space size={4} />
+            </>
+          )}
+          {image?.gatsbyImageData ? (
+            <GatsbyImage alt={image.alt || title} image={image.gatsbyImageData} />
+          ) : image?.url ? (
+            <img
+              alt={image.alt || title}
+              src={image.url}
+              style={fallbackImageStyle}
             />
-          )}
+          ) : null}
           <Space size={5} />
           <div
             className={styles.blogPost}
             dangerouslySetInnerHTML={{
-              __html: props.html,
+              __html: html || "",
             }}
           />
         </Box>
@@ -64,6 +110,11 @@ export default function BlogPost(props) {
     </Layout>
   )
 }
-export const Head = (props) => {
-  return <SEOHead {...props} description={props.excerpt} />
+export const Head = ({ pageContext }) => {
+  const post = pageContext?.post
+  if (!post) {
+    return <SEOHead title="Blog" />
+  }
+
+  return <SEOHead {...post} description={post.excerpt} />
 }

@@ -535,8 +535,155 @@ exports.onCreateNode = ({
   }
 }
 
-exports.createPages = ({ actions }) => {
-  const { createSlice } = actions
+const normalizeStrapiMedia = (media) => {
+  if (!media) return null
+  if (Array.isArray(media)) {
+    return normalizeStrapiMedia(media[0])
+  }
+  if (media && media.data) {
+    return normalizeStrapiMedia(media.data)
+  }
+  return media || null
+}
+
+const normalizeStrapiImage = (image) => {
+  const media = normalizeStrapiMedia(image)
+  if (!media) return null
+
+  const gatsbyImageData =
+    media.localFile?.childImageSharp?.gatsbyImageData ||
+    media.childImageSharp?.gatsbyImageData ||
+    null
+
+  return {
+    alt: media.alternativeText || media.caption || media.name || "",
+    url: media.url || null,
+    gatsbyImageData,
+  }
+}
+
+const normalizeStrapiAuthor = (author) => {
+  if (!author || !author.name) return null
+
+  return {
+    name: author.name,
+    avatar: normalizeStrapiImage(author.avatar),
+  }
+}
+
+const normalizeStrapiCategories = (categories) => {
+  if (!Array.isArray(categories)) return []
+
+  return categories
+    .filter(Boolean)
+    .map((category) => {
+      const entity = category?.data || category
+      const data = entity?.attributes || entity
+      return {
+        id: entity?.id || data?.slug || data?.name,
+        name: data?.name,
+        slug: data?.slug,
+      }
+    })
+    .filter((category) => category.name)
+}
+
+const strapiRichTextToHtml = (content) => {
+  if (!content) return ""
+  if (typeof content === "string") return content
+  if (Array.isArray(content)) {
+    return content.map(strapiRichTextToHtml).join("")
+  }
+  if (typeof content === "object") {
+    if (content.data !== undefined) {
+      return strapiRichTextToHtml(content.data)
+    }
+    if (content.document) {
+      return strapiRichTextToHtml(content.document)
+    }
+    if (content.type === "paragraph" && Array.isArray(content.children)) {
+      const childrenHtml = content.children
+        .map(strapiRichTextToHtml)
+        .join("")
+      return `<p>${childrenHtml}</p>`
+    }
+    if (content.type === "heading" && Array.isArray(content.children)) {
+      const level =
+        typeof content.level === "number" && content.level >= 1 && content.level <= 6
+          ? content.level
+          : 2
+      const childrenHtml = content.children
+        .map(strapiRichTextToHtml)
+        .join("")
+      return `<h${level}>${childrenHtml}</h${level}>`
+    }
+    if (content.type === "quote" && Array.isArray(content.children)) {
+      const quoteHtml = content.children
+        .map(strapiRichTextToHtml)
+        .join("")
+      return `<blockquote>${quoteHtml}</blockquote>`
+    }
+    if (content.type === "list" && Array.isArray(content.children)) {
+      const listTag = content.format === "ordered" ? "ol" : "ul"
+      const items = content.children
+        .map((child) => `<li>${strapiRichTextToHtml(child)}</li>`)
+        .join("")
+      return `<${listTag}>${items}</${listTag}>`
+    }
+    if (content.type === "list-item" && Array.isArray(content.children)) {
+      return content.children.map(strapiRichTextToHtml).join("")
+    }
+    if (content.type === "link") {
+      const url = content.url || "#"
+      const childrenHtml = Array.isArray(content.children)
+        ? content.children.map(strapiRichTextToHtml).join("")
+        : content.children || ""
+      return `<a href="${url}">${childrenHtml}</a>`
+    }
+    if (content.type === "text") {
+      let text = content.text || ""
+      if (!text) {
+        return ""
+      }
+      if (content.code) {
+        text = `<code>${text}</code>`
+      }
+      if (content.bold) {
+        text = `<strong>${text}</strong>`
+      }
+      if (content.italic) {
+        text = `<em>${text}</em>`
+      }
+      if (content.underline) {
+        text = `<u>${text}</u>`
+      }
+      if (content.strikethrough) {
+        text = `<s>${text}</s>`
+      }
+      return text
+    }
+    if (Array.isArray(content.children)) {
+      return content.children.map(strapiRichTextToHtml).join("")
+    }
+  }
+  return ""
+}
+
+const stripHtml = (html) => {
+  if (!html) return ""
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+}
+
+const createExcerpt = (explicitExcerpt, html, length = 160) => {
+  const source = explicitExcerpt || stripHtml(html)
+  if (!source) return ""
+  if (source.length <= length) return source
+  return `${source.slice(0, length).trimEnd()}…`
+}
+
+exports.createPages = async ({ graphql, actions, reporter }) => {
+  const { createSlice, createPage } = actions
+
   createSlice({
     id: "header",
     component: require.resolve("./src/components/header.js"),
@@ -544,6 +691,127 @@ exports.createPages = ({ actions }) => {
   createSlice({
     id: "footer",
     component: require.resolve("./src/components/footer.js"),
+  })
+
+  const blogIndexTemplate = require.resolve("./src/templates/blog-index.js")
+  const blogPostTemplate = require.resolve("./src/templates/blog-post.js")
+
+  const result = await graphql(`
+    fragment StrapiBlogPostFields on StrapiPost {
+      id
+      slug
+      title
+      excerpt
+      featured
+      publishedAt(formatString: "MMMM D, YYYY")
+      createdAt(formatString: "MMMM D, YYYY")
+      body
+    }
+
+    query StrapiBlogPosts {
+      allStrapiPost(sort: { fields: [publishedAt], order: DESC }) {
+        nodes {
+          ...StrapiBlogPostFields
+          heroImage {
+            alternativeText
+            caption
+            url
+            localFile {
+              childImageSharp {
+                gatsbyImageData(
+                  layout: CONSTRAINED
+                  placeholder: BLURRED
+                  width: 1440
+                )
+              }
+            }
+          }
+          categories {
+            id
+            name
+            slug
+          }
+          author {
+            name
+            avatar {
+              alternativeText
+              url
+              localFile {
+                childImageSharp {
+                  gatsbyImageData(
+                    layout: FIXED
+                    width: 72
+                    height: 72
+                    placeholder: BLURRED
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  `)
+
+  if (result.errors && result.errors.length > 0) {
+    const missingStrapiSource = result.errors.every((error) =>
+      error.message.includes('Cannot query field "allStrapiPost"')
+    )
+
+    if (missingStrapiSource) {
+      reporter.warn(
+        "Strapi blog posts were not found in the Gatsby schema. Skipping blog page creation."
+      )
+      return
+    }
+
+    reporter.panicOnBuild(
+      "There was an error fetching Strapi blog posts.",
+      result.errors
+    )
+  }
+
+  const strapiPosts = result.data?.allStrapiPost?.nodes || []
+
+  const posts = strapiPosts
+    .filter((node) => node && node.slug)
+    .map((node) => {
+      const html = strapiRichTextToHtml(node.body)
+      const image = normalizeStrapiImage(node.heroImage)
+      const author = normalizeStrapiAuthor(node.author)
+      const categories = normalizeStrapiCategories(node.categories)
+      const excerpt = createExcerpt(node.excerpt, html)
+
+      return {
+        id: node.id,
+        slug: node.slug,
+        title: node.title,
+        excerpt,
+        html,
+        date: node.publishedAt || node.createdAt,
+        image,
+        author,
+        categories,
+        featured: Boolean(node.featured),
+      }
+    })
+
+  createPage({
+    path: "/blog",
+    component: blogIndexTemplate,
+    context: {
+      posts: posts.map(({ html, ...rest }) => rest),
+    },
+  })
+
+  posts.forEach((post) => {
+    createPage({
+      path: `/blog/${post.slug}`,
+      component: blogPostTemplate,
+      context: {
+        post,
+      },
+    })
   })
 }
       
