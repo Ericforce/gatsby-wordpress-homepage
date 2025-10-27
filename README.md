@@ -56,6 +56,35 @@ Once these plugins are installed, you'll need the URL of the GraphQL endpoint fo
 
 1. **Open the source code and start editing**
 
+## Migrating to Strapi
+
+If you want to migrate your WordPress content to Strapi, this starter includes a comprehensive migration script:
+
+```sh
+# Install dependencies
+npm install
+
+# Test migration (dry-run mode)
+npm run migrate:dry-run
+
+# Run actual migration
+npm run migrate
+```
+
+**Required environment variables:**
+- `WPGRAPHQL_URL` - Your WordPress GraphQL endpoint
+- `STRAPI_URL` - Your Strapi instance URL (default: http://localhost:1337)
+- `STRAPI_API_TOKEN` - Strapi API token with full access
+
+The migration script will:
+- ✅ Transfer all pages, posts, media, categories, and authors
+- ✅ Preserve homepage structure with ACF dynamic blocks
+- ✅ Maintain SEO metadata and content relationships
+- ✅ Support idempotent reruns (safe to run multiple times)
+- ✅ Provide detailed progress reporting and validation
+
+For detailed instructions, see the [Migration Guide](./docs/migration-guide.md).
+
 ## Deploy your site
 
 Once your content is available in WordPress, deploy your site to [Gatsby Cloud](https://gatsbyjs.com/products/cloud):
@@ -343,6 +372,23 @@ If you've made changes to the `gatsby-node.js` file or changes to the WordPress 
 ```sh
 yarn clean && yarn start
 ```
+
+---
+
+## 📦 Additional Resources
+
+### Migration to Strapi
+
+Want to migrate from WordPress to Strapi? Check out the [Migration Guide](./MIGRATION.md) for step-by-step instructions.
+
+**Quick commands:**
+```bash
+npm run validate-setup      # Validate configuration
+npm run migrate:dry-run     # Test migration
+npm run migrate             # Run migration
+```
+
+See [MIGRATION.md](./MIGRATION.md) for complete documentation.
 
 ---
 
