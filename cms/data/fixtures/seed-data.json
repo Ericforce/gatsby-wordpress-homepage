@@ -1,0 +1,197 @@
+{
+  "homepage": {
+    "title": "Welcome to Our Site",
+    "description": "Build amazing experiences with our platform",
+    "content": [
+      {
+        "__component": "blocks.hero",
+        "kicker": "Introducing",
+        "heading": "Build Amazing Experiences",
+        "text": "Our platform helps you create stunning websites and applications with ease. Get started today and see the difference.",
+        "cta1": {
+          "text": "Get Started",
+          "href": "/get-started"
+        },
+        "cta2": {
+          "text": "Learn More",
+          "href": "/about"
+        }
+      },
+      {
+        "__component": "blocks.logo-list",
+        "text": "Trusted by leading companies"
+      },
+      {
+        "__component": "blocks.feature-list",
+        "kicker": "Features",
+        "heading": "Everything You Need",
+        "text": "Powerful features to help you build better",
+        "content": [
+          {
+            "heading": "Fast Performance",
+            "kicker": "Speed",
+            "text": "Lightning-fast load times and optimized performance"
+          },
+          {
+            "heading": "Modern Design",
+            "kicker": "Design",
+            "text": "Beautiful, responsive designs that work everywhere"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.product-list",
+        "kicker": "Products",
+        "heading": "Our Solutions",
+        "text": "Choose the right solution for your needs",
+        "content": [
+          {
+            "heading": "Starter",
+            "text": "Perfect for getting started"
+          },
+          {
+            "heading": "Professional",
+            "text": "For growing businesses"
+          },
+          {
+            "heading": "Enterprise",
+            "text": "For large organizations"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.benefit-list",
+        "heading": "Why Choose Us",
+        "text": "The benefits of using our platform",
+        "content": [
+          {
+            "heading": "Easy to Use",
+            "text": "Intuitive interface that anyone can master"
+          },
+          {
+            "heading": "Reliable",
+            "text": "99.9% uptime guarantee"
+          },
+          {
+            "heading": "Secure",
+            "text": "Enterprise-grade security built-in"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.stat-list",
+        "kicker": "Numbers",
+        "heading": "By the Numbers",
+        "text": "See our impact",
+        "content": [
+          {
+            "value": "10,000+",
+            "label": "Customers",
+            "heading": "Active Users"
+          },
+          {
+            "value": "99.9%",
+            "label": "Uptime",
+            "heading": "Reliability"
+          },
+          {
+            "value": "24/7",
+            "label": "Support",
+            "heading": "Always Available"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.testimonial-list",
+        "kicker": "Testimonials",
+        "heading": "What Our Customers Say",
+        "content": [
+          {
+            "quote": "This platform has transformed how we work. Highly recommended!",
+            "source": "Jane Doe, CEO at TechCorp"
+          },
+          {
+            "quote": "The best decision we made this year. Amazing results!",
+            "source": "John Smith, CTO at StartupCo"
+          },
+          {
+            "quote": "Outstanding support and incredible features. Worth every penny.",
+            "source": "Sarah Johnson, Director at Enterprise Inc"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.cta",
+        "kicker": "Get Started",
+        "heading": "Ready to Begin?",
+        "text": "Join thousands of satisfied customers today",
+        "links": [
+          {
+            "text": "Start Free Trial",
+            "href": "/signup"
+          },
+          {
+            "text": "Contact Sales",
+            "href": "/contact"
+          }
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "About Us",
+    "description": "Learn more about our mission and team",
+    "content": [
+      {
+        "__component": "blocks.about-hero",
+        "heading": "Our Story",
+        "text": "We're on a mission to make technology accessible to everyone. Founded in 2020, we've helped thousands of businesses succeed online."
+      },
+      {
+        "__component": "blocks.about-stat-list",
+        "content": [
+          {
+            "value": "2020",
+            "label": "Founded"
+          },
+          {
+            "value": "50+",
+            "label": "Team Members"
+          },
+          {
+            "value": "100+",
+            "label": "Countries"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.about-leadership",
+        "kicker": "Team",
+        "heading": "Meet Our Leaders",
+        "subhead": "The people driving our vision forward",
+        "content": [
+          {
+            "name": "Alice Williams",
+            "jobTitle": "Chief Executive Officer"
+          },
+          {
+            "name": "Bob Martinez",
+            "jobTitle": "Chief Technology Officer"
+          },
+          {
+            "name": "Carol Chen",
+            "jobTitle": "Chief Design Officer"
+          }
+        ]
+      },
+      {
+        "__component": "blocks.about-logo-list",
+        "heading": "Featured In"
+      }
+    ]
+  },
+  "globalSettings": {
+    "siteName": "Our Site",
+    "siteDescription": "Building the future, one line of code at a time"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_elements_profiles",
+  "info": {
+    "displayName": "Profile",
+    "icon": "user",
+    "description": "A profile for team member or leader"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "jobTitle": {
+      "type": "string"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

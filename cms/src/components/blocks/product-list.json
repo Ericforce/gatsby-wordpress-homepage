@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_blocks_product_lists",
+  "info": {
+    "displayName": "Product List",
+    "icon": "shoppingCart",
+    "description": "A list of products"
+  },
+  "options": {},
+  "attributes": {
+    "kicker": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "text"
+    },
+    "content": {
+      "type": "component",
+      "repeatable": true,
+      "component": "elements.product"
+    }
+  }
+}

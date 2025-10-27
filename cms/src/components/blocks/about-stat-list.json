@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_blocks_about_stat_lists",
+  "info": {
+    "displayName": "About Stat List",
+    "icon": "chartLine",
+    "description": "Statistics list for About page"
+  },
+  "options": {},
+  "attributes": {
+    "content": {
+      "type": "component",
+      "repeatable": true,
+      "component": "elements.about-stat"
+    }
+  }
+}

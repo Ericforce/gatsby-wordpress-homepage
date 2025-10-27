@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_blocks_about_leaderships",
+  "info": {
+    "displayName": "About Leadership",
+    "icon": "users",
+    "description": "Leadership section for About page"
+  },
+  "options": {},
+  "attributes": {
+    "kicker": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "subhead": {
+      "type": "text"
+    },
+    "content": {
+      "type": "component",
+      "repeatable": true,
+      "component": "elements.profile"
+    }
+  }
+}
