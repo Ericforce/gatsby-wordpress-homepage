@@ -1,0 +1,203 @@
+[
+  {
+    "title": "Contact Form",
+    "slug": "contact-form",
+    "triggerType": "cta",
+    "enabled": true,
+    "submitButtonText": "Send Message",
+    "successMessage": "<p><strong>Thank you for contacting us!</strong></p><p>We'll get back to you within 24 hours.</p>",
+    "integrationTarget": "contact@example.com",
+    "fields": [
+      {
+        "name": "name",
+        "type": "text",
+        "label": "Full Name",
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100,
+        "placeholder": "John Doe"
+      },
+      {
+        "name": "email",
+        "type": "email",
+        "label": "Email Address",
+        "required": true,
+        "placeholder": "you@example.com"
+      },
+      {
+        "name": "company",
+        "type": "text",
+        "label": "Company",
+        "required": false,
+        "maxLength": 100,
+        "placeholder": "Acme Inc."
+      },
+      {
+        "name": "message",
+        "type": "textarea",
+        "label": "Message",
+        "required": true,
+        "minLength": 10,
+        "maxLength": 500,
+        "placeholder": "Tell us about your project..."
+      },
+      {
+        "name": "consent",
+        "type": "checkbox",
+        "label": "I agree to receive marketing communications",
+        "required": false
+      }
+    ]
+  },
+  {
+    "title": "Newsletter Signup",
+    "slug": "newsletter-signup",
+    "triggerType": "link",
+    "enabled": true,
+    "submitButtonText": "Subscribe",
+    "successMessage": "<p><strong>You're subscribed!</strong></p><p>Check your email to confirm your subscription.</p>",
+    "integrationTarget": "https://hooks.zapier.com/hooks/catch/123456/abcdef/",
+    "fields": [
+      {
+        "name": "email",
+        "type": "email",
+        "label": "Email Address",
+        "required": true,
+        "placeholder": "you@example.com"
+      },
+      {
+        "name": "topics",
+        "type": "select",
+        "label": "Topics of Interest",
+        "required": false,
+        "options": [
+          { "value": "product", "label": "Product Updates" },
+          { "value": "marketing", "label": "Marketing Tips" },
+          { "value": "tech", "label": "Technical Insights" },
+          { "value": "all", "label": "All Topics" }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Request Demo",
+    "slug": "request-demo",
+    "triggerType": "cta",
+    "enabled": true,
+    "submitButtonText": "Request Demo",
+    "successMessage": "<p><strong>Demo request received!</strong></p><p>Our sales team will contact you within 1 business day to schedule your personalized demo.</p>",
+    "integrationTarget": "sales@example.com",
+    "fields": [
+      {
+        "name": "firstName",
+        "type": "text",
+        "label": "First Name",
+        "required": true,
+        "minLength": 2,
+        "maxLength": 50,
+        "placeholder": "John"
+      },
+      {
+        "name": "lastName",
+        "type": "text",
+        "label": "Last Name",
+        "required": true,
+        "minLength": 2,
+        "maxLength": 50,
+        "placeholder": "Doe"
+      },
+      {
+        "name": "email",
+        "type": "email",
+        "label": "Work Email",
+        "required": true,
+        "placeholder": "john.doe@company.com"
+      },
+      {
+        "name": "company",
+        "type": "text",
+        "label": "Company Name",
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100,
+        "placeholder": "Acme Inc."
+      },
+      {
+        "name": "phone",
+        "type": "text",
+        "label": "Phone Number",
+        "required": false,
+        "pattern": "^[0-9]{10}$",
+        "validationMessage": "Please enter a 10-digit phone number",
+        "placeholder": "5551234567"
+      },
+      {
+        "name": "companySize",
+        "type": "radio",
+        "label": "Company Size",
+        "required": true,
+        "options": [
+          { "value": "1-10", "label": "1-10 employees" },
+          { "value": "11-50", "label": "11-50 employees" },
+          { "value": "51-200", "label": "51-200 employees" },
+          { "value": "201-1000", "label": "201-1000 employees" },
+          { "value": "1000+", "label": "1000+ employees" }
+        ]
+      },
+      {
+        "name": "useCase",
+        "type": "textarea",
+        "label": "What's your primary use case?",
+        "required": false,
+        "maxLength": 300,
+        "placeholder": "Tell us what you're looking to accomplish..."
+      }
+    ]
+  },
+  {
+    "title": "Support Request",
+    "slug": "support-request",
+    "triggerType": "link",
+    "enabled": true,
+    "submitButtonText": "Submit Request",
+    "successMessage": "<p><strong>Support request submitted!</strong></p><p>Your ticket number is #{{ submissionId }}. We'll respond within 4 business hours.</p>",
+    "integrationTarget": "support@example.com",
+    "fields": [
+      {
+        "name": "name",
+        "type": "text",
+        "label": "Name",
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100
+      },
+      {
+        "name": "email",
+        "type": "email",
+        "label": "Email Address",
+        "required": true
+      },
+      {
+        "name": "priority",
+        "type": "select",
+        "label": "Priority",
+        "required": true,
+        "options": [
+          { "value": "low", "label": "Low - General inquiry" },
+          { "value": "medium", "label": "Medium - Feature request" },
+          { "value": "high", "label": "High - Service disruption" },
+          { "value": "critical", "label": "Critical - Complete outage" }
+        ]
+      },
+      {
+        "name": "issue",
+        "type": "textarea",
+        "label": "Describe the issue",
+        "required": true,
+        "minLength": 20,
+        "maxLength": 1000,
+        "placeholder": "Please provide as much detail as possible..."
+      }
+    ]
+  }
+]

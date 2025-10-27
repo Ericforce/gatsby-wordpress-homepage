@@ -7,9 +7,9 @@ import {
   Section,
   Heading,
   Text,
-  ButtonList,
   Kicker,
 } from "./ui"
+import ModalButtonList from "./modal-button-list"
 
 export default function HomepageCta(props) {
   return (
@@ -22,7 +22,7 @@ export default function HomepageCta(props) {
         <Text as="p" center variant="lead">
           {props.text}
         </Text>
-        <ButtonList links={props.links} variant="center" reversed />
+        <ModalButtonList links={props.links} variant="center" reversed />
         {props.image && (
           <Nudge left={5} right={5} bottom={5}>
             <GatsbyImage
@@ -51,6 +51,7 @@ export const query = graphql`
       id
       href
       text
+      formSlug
     }
   }
 `

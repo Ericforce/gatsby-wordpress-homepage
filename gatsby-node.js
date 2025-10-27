@@ -58,6 +58,7 @@ exports.createSchemaCustomization = async ({ actions }) => {
       id: ID!
       href: String
       text: String
+      formSlug: String
     }
 
     type HomepageHero implements Node & HomepageBlock {
@@ -280,16 +281,17 @@ exports.onCreateNode = ({
 
   const createLinkNode =
     (parent) =>
-    ({ url, title, ...rest }, i) => {
+    ({ url, title, formSlug, ...rest }, i) => {
       const id = createNodeId(`${parent.id} >>> HomepageLink ${url} ${i}`)
       actions.createNode({
         id,
         internal: {
           type: "HomepageLink",
-          contentDigest: createContentDigest({ url, title }),
+          contentDigest: createContentDigest({ url, title, formSlug }),
         },
         href: url,
         text: title,
+        formSlug: formSlug || null,
       })
       return id
     }

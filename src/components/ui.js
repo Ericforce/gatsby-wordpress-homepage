@@ -159,7 +159,19 @@ export function NavButtonLink({ ...props }) {
   return <Base as="button" cx={[styles.navButtonlink]} {...props} />
 }
 
-export function Button({ variant = "primary", ...props }) {
+export function Button({ variant = "primary", formSlug, onClick, ...props }) {
+  // If formSlug is provided, render as a button that triggers modal
+  if (formSlug) {
+    return (
+      <Base
+        as="button"
+        cx={[styles.buttons[variant]]}
+        onClick={onClick}
+        data-form-slug={formSlug}
+        {...props}
+      />
+    )
+  }
   return <Base as={Link} cx={[styles.buttons[variant]]} {...props} />
 }
 
@@ -175,7 +187,11 @@ export function ButtonList({ links = [], reversed = false, ...props }) {
       {links &&
         links.map((link, i) => (
           <li key={link.id}>
-            <Button href={link.href} variant={getVariant(i)}>
+            <Button 
+              href={link.href} 
+              variant={getVariant(i)}
+              formSlug={link.formSlug}
+            >
               {link.text}
             </Button>
           </li>
