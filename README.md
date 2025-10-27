@@ -2,9 +2,11 @@
   <img alt="Gatsby" src="https://www.gatsbyjs.com/Gatsby-Monogram.svg" width="60" />
 </a>
 
-# Gatsby Starter WordPress Homepage
+# Gatsby Starter Strapi Homepage
 
-Create a homepage using Gatsby and WordPress. This starter demonstrates how to use WordPress to build a homepage and can be customized to match your own visual branding.
+> ⚠️ This starter now sources content from Strapi. The documentation is being updated; refer to `.env.EXAMPLE` for the required environment variables when connecting your Strapi instance.
+
+Create a homepage using Gatsby and Strapi. This starter demonstrates how to use Strapi to build a homepage and can be customized to match your own visual branding.
 
 [View the Demo](https://gatsbywordpresshomepage.gatsbyjs.io/)
 
