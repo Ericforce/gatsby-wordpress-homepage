@@ -6,16 +6,37 @@ require("dotenv").config({
 
 module.exports = {
   siteMetadata: {
-    siteUrl: "https://gatsbywordpresshomepage.gatsbyjs.io/",
-    title: "Gatsby WordPress Homepage Starter",
+    siteUrl: "https://gatsbystrapihomepage.gatsbyjs.io/",
+    title: "Gatsby Strapi Homepage Starter",
     author: `Gatsby`,
-    description: "A Gatsby Starter for building homepages with WordPress",
+    description: "A Gatsby Starter for building homepages with Strapi",
   },
   plugins: [
     {
-      resolve: "gatsby-source-wordpress",
+      resolve: "gatsby-source-strapi",
       options: {
-        url: process.env.WPGRAPHQL_URL,
+        apiURL: process.env.STRAPI_URL || "http://localhost:1337",
+        accessToken: process.env.STRAPI_TOKEN,
+        collectionTypes: [
+          {
+            singularName: "homepage",
+            pluralName: "homepages",
+          },
+          {
+            singularName: "about",
+            pluralName: "abouts",
+          },
+          {
+            singularName: "page",
+            pluralName: "pages",
+          },
+          {
+            singularName: "article",
+            pluralName: "articles",
+          },
+        ],
+        singleTypes: [],
+        queryLimit: 1000,
       },
     },
     "gatsby-plugin-sharp",
@@ -25,7 +46,7 @@ module.exports = {
     {
       resolve: "gatsby-plugin-manifest",
       options: {
-        name: "Gatsby Starter WordPress Homepage",
+        name: "Gatsby Starter Strapi Homepage",
         short_name: "Gatsby",
         start_url: "/",
         // These can be imported once ESM support lands

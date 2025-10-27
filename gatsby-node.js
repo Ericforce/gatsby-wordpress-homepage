@@ -2,7 +2,7 @@ const { getGatsbyImageResolver } = require("gatsby-plugin-image/graphql-utils")
 
 exports.createSchemaCustomization = async ({ actions }) => {
   actions.createFieldExtension({
-    name: "wpImagePassthroughResolver",
+    name: "strapiImagePassthroughResolver",
     extend(options) {
       const { args } = getGatsbyImageResolver()
       return {
@@ -25,7 +25,7 @@ exports.createSchemaCustomization = async ({ actions }) => {
   })
 
   actions.createFieldExtension({
-    name: "wpRecursiveImage",
+    name: "strapiRecursiveImage",
     extend(options) {
       return {
         async resolve(source, args, context, info) {
@@ -40,7 +40,7 @@ exports.createSchemaCustomization = async ({ actions }) => {
     interface HomepageImage implements Node {
       id: ID!
       alt: String
-      gatsbyImageData: GatsbyImageData @wpImagePassthroughResolver
+      gatsbyImageData: GatsbyImageData @strapiImagePassthroughResolver
       image: HomepageImage
       localFile: File
       url: String
@@ -251,19 +251,37 @@ exports.createSchemaCustomization = async ({ actions }) => {
       image: HomepageImage @link
       html: String
     }
+
+    type Article implements Node {
+      id: ID!
+      slug: String!
+      title: String
+      excerpt: String
+      content: String
+      date: String
+      category: String
+      author: ArticleAuthor
+      image: HomepageImage @link
+    }
+
+    type ArticleAuthor {
+      name: String
+      avatar: HomepageImage @link
+    }
   `)
 
-  // WordPress types
+  // Strapi types
   actions.createTypes(/* GraphQL */ `
-    type WpMediaItem implements Node & RemoteFile & HomepageImage {
+    type StrapiUploadFile implements Node & RemoteFile & HomepageImage {
       id: ID!
-      alt: String @proxy(from: "altText")
-      altText: String
-      gatsbyImageData: GatsbyImageData @wpImagePassthroughResolver
-      image: HomepageImage @wpRecursiveImage
+      alt: String @proxy(from: "alternativeText")
+      alternativeText: String
+      gatsbyImageData: GatsbyImageData @strapiImagePassthroughResolver
+      image: HomepageImage @strapiRecursiveImage
       localFile: File
-      url: String @proxy(from: "mediaItemUrl")
-      mediaItemUrl: String
+      url: String @proxy(from: "url")
+      name: String
+      caption: String
     }
   `)
 }
@@ -276,20 +294,20 @@ exports.onCreateNode = ({
   createContentDigest,
   reporter,
 }) => {
-  if (!node.internal.type.includes("Wp")) return
+  const { createNode } = actions
 
   const createLinkNode =
     (parent) =>
-    ({ url, title, ...rest }, i) => {
+    ({ url, text, ...rest }, i) => {
       const id = createNodeId(`${parent.id} >>> HomepageLink ${url} ${i}`)
-      actions.createNode({
+      createNode({
         id,
         internal: {
           type: "HomepageLink",
-          contentDigest: createContentDigest({ url, title }),
+          contentDigest: createContentDigest({ url, text }),
         },
         href: url,
-        text: title,
+        text: text || "",
       })
       return id
     }
@@ -297,15 +315,21 @@ exports.onCreateNode = ({
   const createItemNode = (parent, type) => (data, i) => {
     const id = createNodeId(`${parent.id} >>> ${type} ${i}`)
     if (data.image) {
-      data.image = data.image?.id
+      data.image = data.image?.id || data.image
     }
     if (data.avatar) {
-      data.avatar = data.avatar?.id
+      data.avatar = data.avatar?.id || data.avatar
+    }
+    if (data.icon) {
+      data.icon = data.icon?.id || data.icon
+    }
+    if (Array.isArray(data.links)) {
+      data.links = data.links.filter(Boolean).map(createLinkNode(parent))
     }
     if (Array.isArray(data.link)) {
       data.links = data.link.filter(Boolean).map(createLinkNode(parent))
     }
-    actions.createNode({
+    createNode({
       ...data,
       id,
       internal: {
@@ -316,227 +340,150 @@ exports.onCreateNode = ({
     return id
   }
 
-  if (node.internal.type === "WpPage") {
-    switch (node.slug) {
-      case "homepage":
-        // prettier-ignore
-        const {
-          description,
-          hero,
-          logoList,
-          featureList,
-          productList,
-          benefitList,
-          statList,
-          testimonialList,
-          cta,
-        } = node.homepage
+  const processDynamicZone = (parent, dynamicZone, blockTypes) => {
+    if (!Array.isArray(dynamicZone)) return []
+    
+    return dynamicZone.map((item, index) => {
+      const blockType = Object.keys(item)[0]
+      const blockData = item[blockType]
+      const nodeType = blockTypes[blockType]
+      
+      if (!nodeType) {
+        reporter.warn(`Unknown block type: ${blockType}`)
+        return null
+      }
 
-        const content = {
-          features: [featureList.feature1, featureList.feature2]
-            .filter(Boolean)
-            .map((feature) => ({
-              ...feature,
-              blocktype: "Feature",
-            }))
-            .map(createItemNode(node, "HomepageFeature")),
-          products: [
-            productList.product1,
-            productList.product2,
-            productList.product3,
-          ]
-            .filter(Boolean)
-            .map(createItemNode(node, "HomepageProduct")),
-          benefits: [
-            benefitList.benefit1,
-            benefitList.benefit2,
-            benefitList.benefit3,
-          ]
-            .filter(Boolean)
-            .map(createItemNode(node, "HomepageBenefit")),
-          stats: [statList.stat1, statList.stat2, statList.stat3]
-            .filter(Boolean)
-            .map(createItemNode(node, "HomepageStat")),
-          testimonials: [
-            testimonialList.testimonial1,
-            testimonialList.testimonial2,
-            testimonialList.testimonial3,
-            testimonialList.testimonial4,
-          ]
-            .filter(Boolean)
-            .map(createItemNode(node, "HomepageTestimonial")),
-        }
+      const id = createNodeId(`${parent.id} >>> ${nodeType} ${index}`)
+      const processedData = { ...blockData, blocktype: nodeType.replace('Homepage', '') }
+      
+      // Handle nested images and links
+      if (processedData.image) {
+        processedData.image = processedData.image?.id || processedData.image
+      }
+      if (processedData.avatar) {
+        processedData.avatar = processedData.avatar?.id || processedData.avatar
+      }
+      if (processedData.icon) {
+        processedData.icon = processedData.icon?.id || processedData.icon
+      }
+      if (Array.isArray(processedData.links)) {
+        processedData.links = processedData.links.filter(Boolean).map(createLinkNode(parent))
+      }
+      if (Array.isArray(processedData.logos)) {
+        processedData.logos = processedData.logos.filter(Boolean).map(logo => logo?.id || logo)
+      }
+      if (Array.isArray(processedData.content)) {
+        processedData.content = processedData.content.map(createItemNode(parent, nodeType.replace('List', '')))
+      }
 
-        const blocks = {
-          hero: {
-            id: createNodeId(`${node.id} >>> HomepageHero`),
-            ...hero,
-            image: hero.image?.id,
-            links: [hero.cta1, hero.cta2]
-              .filter(Boolean)
-              .map(createLinkNode(node.id)),
-          },
-          logoList: {
-            id: createNodeId(`${node.id} >>> HomepageLogoList`),
-            ...logoList,
-            logos: logoList.logos?.filter(Boolean).map((logo) => logo.id) || [],
-          },
-          featureList: {
-            id: createNodeId(`${node.id} >>> HomepageFeatureList`),
-            ...featureList,
-            content: content.features,
-          },
-          productList: {
-            id: createNodeId(`${node.id} >>> HomepageProductList`),
-            ...productList,
-            content: content.products,
-          },
-          benefitList: {
-            id: createNodeId(`${node.id} >>> HomepageBenefitList`),
-            ...benefitList,
-            content: content.benefits,
-          },
-          statList: {
-            id: createNodeId(`${node.id} >>> HomepageStatList`),
-            ...statList,
-            image: statList.image?.id,
-            icon: statList.icon?.id,
-            links: [statList.link].filter(Boolean).map(createLinkNode(node.id)),
-            content: content.stats,
-          },
-          testimonialList: {
-            id: createNodeId(`${node.id} >>> HomepageTestimonialList`),
-            ...testimonialList,
-            content: content.testimonials,
-          },
-          cta: {
-            id: createNodeId(`${node.id} >>> HompageCta`),
-            ...cta,
-            image: cta.image?.id,
-            links: [cta.link1, cta.link2]
-              .filter(Boolean)
-              .map(createLinkNode(node.id)),
-          },
-        }
+      createNode({
+        ...processedData,
+        id,
+        internal: {
+          type: nodeType,
+          contentDigest: createContentDigest(processedData),
+        },
+      })
+      
+      return id
+    }).filter(Boolean)
+  }
 
-        actions.createNode({
-          ...blocks.hero,
-          blocktype: "HomepageHero",
-          internal: {
-            type: "HomepageHero",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.logoList,
-          blocktype: "HomepageLogoList",
-          internal: {
-            type: "HomepageLogoList",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.featureList,
-          blocktype: "HomepageFeatureList",
-          internal: {
-            type: "HomepageFeatureList",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.productList,
-          blocktype: "HomepageProductList",
-          internal: {
-            type: "HomepageProductList",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.benefitList,
-          blocktype: "HomepageBenefitList",
-          internal: {
-            type: "HomepageBenefitList",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.statList,
-          blocktype: "HomepageStatList",
-          internal: {
-            type: "HomepageStatList",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.testimonialList,
-          blocktype: "HomepageTestimonialList",
-          internal: {
-            type: "HomepageTestimonialList",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...blocks.cta,
-          blocktype: "HomepageCta",
-          internal: {
-            type: "HomepageCta",
-            contentDigest: node.internal.contentDigest,
-          },
-        })
-
-        actions.createNode({
-          ...node.homepage,
-          id: createNodeId(`${node.id} >>> Homepage`),
-          internal: {
-            type: "Homepage",
-            contentDigest: node.internal.contentDigest,
-          },
-          parent: node.id,
-          title: node.title,
-          description,
-          image: node.featuredImage?.node?.id,
-          content: [
-            blocks.hero.id,
-            blocks.logoList.id,
-            blocks.productList.id,
-            blocks.featureList.id,
-            blocks.benefitList.id,
-            blocks.statList.id,
-            blocks.testimonialList.id,
-            blocks.cta.id,
-          ],
-        })
-
-        break
-      default:
-        actions.createNode({
-          ...node.page,
-          id: createNodeId(`${node.id} >>> Page ${node.slug}`),
-          internal: {
-            type: "Page",
-            contentDigest: node.internal.contentDigest,
-          },
-          parent: node.id,
-          slug: node.slug,
-          title: node.title,
-          description: node.page?.description,
-          image: node.featuredImage?.node?.id,
-          html: node.content,
-        })
-        break
+  // Process Strapi Homepage
+  if (node.internal.type === "StrapiHomepage") {
+    const blockTypes = {
+      hero: "HomepageHero",
+      logoList: "HomepageLogoList", 
+      featureList: "HomepageFeatureList",
+      productList: "HomepageProductList",
+      benefitList: "HomepageBenefitList",
+      statList: "HomepageStatList",
+      testimonialList: "HomepageTestimonialList",
+      cta: "HomepageCta",
     }
+
+    const blocks = processDynamicZone(node, node.blocks, blockTypes)
+    
+    createNode({
+      id: createNodeId(`${node.id} >>> Homepage`),
+      title: node.title,
+      description: node.description,
+      image: node.image?.id || node.image,
+      content: blocks,
+      internal: {
+        type: "Homepage",
+        contentDigest: createContentDigest(node),
+      },
+    })
+  }
+
+  // Process Strapi About
+  if (node.internal.type === "StrapiAbout") {
+    const blockTypes = {
+      hero: "AboutHero",
+      statList: "AboutStatList",
+      leadership: "AboutLeadership", 
+      logoList: "AboutLogoList",
+    }
+
+    const blocks = processDynamicZone(node, node.blocks, blockTypes)
+    
+    createNode({
+      id: createNodeId(`${node.id} >>> AboutPage`),
+      title: node.title,
+      description: node.description,
+      image: node.image?.id || node.image,
+      content: blocks,
+      internal: {
+        type: "AboutPage",
+        contentDigest: createContentDigest(node),
+      },
+    })
+  }
+
+  // Process Strapi Pages
+  if (node.internal.type === "StrapiPage") {
+    createNode({
+      id: createNodeId(`${node.id} >>> Page ${node.slug}`),
+      slug: node.slug,
+      title: node.title,
+      description: node.description,
+      image: node.image?.id || node.image,
+      html: node.content,
+      internal: {
+        type: "Page",
+        contentDigest: createContentDigest(node),
+      },
+    })
+  }
+
+  // Process Strapi Articles
+  if (node.internal.type === "StrapiArticle") {
+    createNode({
+      id: node.id,
+      slug: node.slug,
+      title: node.title,
+      excerpt: node.excerpt,
+      content: node.content,
+      date: node.date,
+      category: node.category,
+      author: node.author ? {
+        name: node.author.name,
+        avatar: node.author.avatar?.id || node.author.avatar,
+      } : null,
+      image: node.image?.id || node.image,
+      internal: {
+        type: "Article",
+        contentDigest: createContentDigest(node),
+      },
+    })
   }
 }
 
-exports.createPages = ({ actions }) => {
-  const { createSlice } = actions
+exports.createPages = async ({ actions, graphql }) => {
+  const { createPage, createSlice } = actions
+
+  // Create slices
   createSlice({
     id: "header",
     component: require.resolve("./src/components/header.js"),
@@ -545,5 +492,69 @@ exports.createPages = ({ actions }) => {
     id: "footer",
     component: require.resolve("./src/components/footer.js"),
   })
+
+  // Create pages for Strapi pages
+  const pageResult = await graphql(`
+    query {
+      allStrapiPage {
+        nodes {
+          id
+          slug
+        }
+      }
+    }
+  `)
+
+  if (pageResult.errors) {
+    throw pageResult.errors
+  }
+
+  const pageTemplate = require.resolve("./src/pages/{Page.slug}.js")
+  
+  pageResult.data.allStrapiPage.nodes.forEach((node) => {
+    createPage({
+      path: `/${node.slug}`,
+      component: pageTemplate,
+      context: {
+        id: createNodeId(`${node.id} >>> Page ${node.slug}`),
+      },
+    })
+  })
+
+  // Create pages for blog posts if they exist
+  const articleResult = await graphql(`
+    query {
+      allStrapiArticle {
+        nodes {
+          id
+          slug
+        }
+      }
+    }
+  `)
+
+  if (articleResult.errors) {
+    console.warn("No articles found or error querying articles")
+    return
+  }
+
+  if (articleResult.data.allStrapiArticle.nodes.length > 0) {
+    const blogPostTemplate = require.resolve("./src/templates/blog-post.js")
+    
+    articleResult.data.allStrapiArticle.nodes.forEach((node) => {
+      createPage({
+        path: `/blog/${node.slug}`,
+        component: blogPostTemplate,
+        context: {
+          id: node.id,
+        },
+      })
+    })
+
+    // Create blog index page
+    createPage({
+      path: "/blog",
+      component: require.resolve("./src/templates/blog-index.js"),
+    })
+  }
 }
-      

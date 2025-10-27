@@ -54,7 +54,9 @@ function PostCardSmall({ slug, image, title, category, ...props }) {
   )
 }
 
-export default function BlogIndex({ posts }) {
+export default function BlogIndex({ data }) {
+  const posts = data.allArticle.nodes
+
   const featuredPosts = posts.filter((p) => p.category === "Featured")
   const regularPosts = posts.filter((p) => p.category !== "Featured")
 
@@ -85,6 +87,24 @@ export default function BlogIndex({ posts }) {
     </Layout>
   )
 }
-export const Head = () => {
-  return <SEOHead title="Blog" />
-}
+
+export const query = graphql`
+  query {
+    allArticle {
+      nodes {
+        id
+        slug
+        title
+        excerpt
+        category
+        author {
+          name
+        }
+        image {
+          gatsbyImageData
+          alt
+        }
+      }
+    }
+  }
+`
