@@ -36,6 +36,9 @@
     "develop": "gatsby develop",
     "build": "gatsby build",
     "serve": "gatsby serve",
-    "clean": "gatsby clean"
+    "clean": "gatsby clean",
+    "test": "echo 'Run `npm run test:e2e` for Cypress tests'",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open"
   }
 }

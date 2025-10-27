@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "popup_forms",
+  "info": {
+    "singularName": "popup-form",
+    "pluralName": "popup-forms",
+    "displayName": "Popup Form",
+    "description": "Reusable popup forms that can be triggered from CTAs and links"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 255
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "triggerType": {
+      "type": "enumeration",
+      "enum": ["cta", "link", "auto"],
+      "default": "cta",
+      "required": true
+    },
+    "fields": {
+      "type": "json",
+      "required": true,
+      "description": "JSON schema defining form fields (type, name, label, validation, etc.)"
+    },
+    "successMessage": {
+      "type": "richtext",
+      "required": true,
+      "default": "Thank you for your submission!"
+    },
+    "submitButtonText": {
+      "type": "string",
+      "default": "Submit"
+    },
+    "integrationTarget": {
+      "type": "string",
+      "description": "Optional email address or webhook URL for notifications"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

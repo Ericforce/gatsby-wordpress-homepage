@@ -3,7 +3,6 @@ import { GatsbyImage, getImage } from "gatsby-plugin-image"
 import * as React from "react"
 import {
   Box,
-  ButtonList,
   Container,
   Flex,
   Heading,
@@ -12,6 +11,7 @@ import {
   Subhead,
   Text,
 } from "./ui"
+import ModalButtonList from "./modal-button-list"
 
 export default function Hero(props) {
   return (
@@ -33,7 +33,7 @@ export default function Hero(props) {
             </Heading>
             <Subhead as="h2">{props.subhead}</Subhead>
             <Text as="p">{props.text}</Text>
-            <ButtonList links={props.links} />
+            <ModalButtonList links={props.links} />
           </Box>
         </Flex>
       </Container>
@@ -52,6 +52,7 @@ export const query = graphql`
       id
       href
       text
+      formSlug
     }
     image {
       id

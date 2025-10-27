@@ -109,6 +109,28 @@ To use Gatsby Cloud Preview with this site, see the documentation for
 [gatsby node]: https://www.gatsbyjs.com/docs/reference/config-files/gatsby-node/
 [vanilla extract]: https://vanilla-extract.style/
 
+## Popup Forms
+
+This starter includes a popup forms feature powered by Strapi. Editors can create reusable form definitions that open in accessible modals when users click CTAs or links.
+
+### Features
+
+- **Modal Manager**: Centralized modal state with focus trap and keyboard navigation
+- **Form Validation**: Client-side validation with custom error messages
+- **Accessibility**: ARIA labels, focus management, and keyboard support (ESC to close, Tab navigation)
+- **Submissions**: Form data persists to Strapi with optional email/webhook notifications
+- **Styling**: Uses existing vanilla-extract design tokens for consistent theming
+
+### Quick Start
+
+1. Set up a Strapi backend (see `strapi/README.md`)
+2. Copy the API files from `strapi/src/api/` to your Strapi installation
+3. Create forms in Strapi Admin (see `strapi/sample-forms.json` for examples)
+4. Set `GATSBY_STRAPI_URL` environment variable
+5. Add `formSlug` to CTA links in WordPress to trigger modals
+
+For detailed setup instructions, see [`docs/popup-forms-setup.md`](docs/popup-forms-setup.md).
+
 ## How to
 
 ### Update the color theme
