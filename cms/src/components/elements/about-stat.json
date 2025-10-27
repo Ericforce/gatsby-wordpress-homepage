@@ -1,0 +1,17 @@
+{
+  "collectionName": "components_elements_about_stats",
+  "info": {
+    "displayName": "About Stat",
+    "icon": "chartLine",
+    "description": "A statistic for About page"
+  },
+  "options": {},
+  "attributes": {
+    "value": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    }
+  }
+}

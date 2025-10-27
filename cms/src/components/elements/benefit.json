@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_elements_benefits",
+  "info": {
+    "displayName": "Benefit",
+    "icon": "check",
+    "description": "A single benefit item"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

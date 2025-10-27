@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_blocks_about_heroes",
+  "info": {
+    "displayName": "About Hero",
+    "icon": "picture",
+    "description": "Hero section for About page"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

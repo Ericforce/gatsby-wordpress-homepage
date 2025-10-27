@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_blocks_testimonial_lists",
+  "info": {
+    "displayName": "Testimonial List",
+    "icon": "quoteRight",
+    "description": "A list of testimonials"
+  },
+  "options": {},
+  "attributes": {
+    "kicker": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "content": {
+      "type": "component",
+      "repeatable": true,
+      "component": "elements.testimonial"
+    }
+  }
+}

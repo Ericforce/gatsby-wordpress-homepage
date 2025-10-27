@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_blocks_benefit_lists",
+  "info": {
+    "displayName": "Benefit List",
+    "icon": "check",
+    "description": "A list of benefits"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "text"
+    },
+    "content": {
+      "type": "component",
+      "repeatable": true,
+      "component": "elements.benefit"
+    }
+  }
+}

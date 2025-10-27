@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_blocks_logo_lists",
+  "info": {
+    "displayName": "Logo List",
+    "icon": "apps",
+    "description": "A list of logos"
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "string"
+    },
+    "logos": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}
