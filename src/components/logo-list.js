@@ -11,6 +11,8 @@ export function LogoItem(props) {
 }
 
 export default function LogoList(props) {
+  const logos = props.logos || props.content || []
+
   return (
     <Section paddingY={4}>
       <Container width="narrow">
@@ -21,10 +23,10 @@ export default function LogoList(props) {
         )}
         <Space size={4} />
         <FlexList gap={4} variant="center">
-          {props.logos.map(
-            (logo) =>
+          {logos.map(
+            (logo, index) =>
               logo && (
-                <li key={logo.id}>
+                <li key={logo.id || index}>
                   <LogoItem {...logo} />
                 </li>
               )
@@ -39,7 +41,7 @@ export const query = graphql`
   fragment HomepageLogoListContent on HomepageLogoList {
     id
     text
-    logos {
+    content {
       id
       alt
       image {

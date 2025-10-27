@@ -14,38 +14,46 @@ import {
 } from "./ui"
 
 function Product(props) {
+  const links = props.links || []
+
   return (
     <Box center>
-      {props.image && (
+      {props.image && props.image.gatsbyImageData && (
         <Icon
-          alt={props.image.alt}
+          alt={props.image.alt || ""}
           image={props.image.gatsbyImageData}
           size="large"
         />
       )}
-      <Subhead>{props.heading}</Subhead>
-      <Text>{props.text}</Text>
-      <LinkList links={props.links} />
+      {props.heading && <Subhead>{props.heading}</Subhead>}
+      {props.text && <Text>{props.text}</Text>}
+      {links.length > 0 && <LinkList links={links} />}
     </Box>
   )
 }
 
 export default function ProductList(props) {
+  const products = props.content || []
+
   return (
     <Section>
       <Container>
         <Box center paddingY={4}>
-          <Heading>
-            {props.kicker && <Kicker>{props.kicker}</Kicker>}
-            {props.heading}
-          </Heading>
+          {(props.heading || props.kicker) && (
+            <Heading>
+              {props.kicker && <Kicker>{props.kicker}</Kicker>}
+              {props.heading}
+            </Heading>
+          )}
           {props.text && <Text>{props.text}</Text>}
         </Box>
         <FlexList gap={4} variant="responsive">
-          {props.content.map((product) => (
-            <li key={product.id}>
-              <Product {...product} />
-            </li>
+          {products.map((product, index) => (
+            product && (
+              <li key={product.id || index}>
+                <Product {...product} />
+              </li>
+            )
           ))}
         </FlexList>
       </Container>

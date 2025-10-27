@@ -12,21 +12,27 @@ import {
 } from "./ui"
 
 export default function HomepageCta(props) {
+  const links = props.links || []
+
   return (
     <Container width="fullbleed">
       <Section padding={5} radius="large" background="primary">
-        <Heading center>
-          {props.kicker && <Kicker center>{props.kicker}</Kicker>}
-          {props.heading}
-        </Heading>
-        <Text as="p" center variant="lead">
-          {props.text}
-        </Text>
-        <ButtonList links={props.links} variant="center" reversed />
-        {props.image && (
+        {(props.heading || props.kicker) && (
+          <Heading center>
+            {props.kicker && <Kicker center>{props.kicker}</Kicker>}
+            {props.heading}
+          </Heading>
+        )}
+        {props.text && (
+          <Text as="p" center variant="lead">
+            {props.text}
+          </Text>
+        )}
+        {links.length > 0 && <ButtonList links={links} variant="center" reversed />}
+        {props.image && props.image.gatsbyImageData && (
           <Nudge left={5} right={5} bottom={5}>
             <GatsbyImage
-              alt={props.image.alt}
+              alt={props.image.alt || ""}
               image={getImage(props.image.gatsbyImageData)}
             />
           </Nudge>

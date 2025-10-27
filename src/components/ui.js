@@ -170,16 +170,18 @@ export function ButtonList({ links = [], reversed = false, ...props }) {
     }
     return i === 0 ? "primary" : "link"
   }
+  
+  const safeLinks = Array.isArray(links) ? links.filter(Boolean) : []
+  
   return (
     <FlexList marginY={4} {...props}>
-      {links &&
-        links.map((link, i) => (
-          <li key={link.id}>
-            <Button href={link.href} variant={getVariant(i)}>
-              {link.text}
-            </Button>
-          </li>
-        ))}
+      {safeLinks.map((link, i) => (
+        <li key={link.id || i}>
+          <Button href={link.href} variant={getVariant(i)}>
+            {link.text}
+          </Button>
+        </li>
+      ))}
     </FlexList>
   )
 }
