@@ -2,51 +2,134 @@
   <img alt="Gatsby" src="https://www.gatsbyjs.com/Gatsby-Monogram.svg" width="60" />
 </a>
 
-# Gatsby Starter WordPress Homepage
+# Gatsby Strapi Homepage Starter
 
-Create a homepage using Gatsby and WordPress. This starter demonstrates how to use WordPress to build a homepage and can be customized to match your own visual branding.
+Create a homepage using Gatsby and Strapi CMS. This starter demonstrates how to use Strapi as a headless CMS to build a customizable homepage with your own visual branding.
 
 [View the Demo](https://gatsbywordpresshomepage.gatsbyjs.io/)
 
 **Note:**
-This version of the WordPress homepage starter is written in JavaScript. If you want to use WordPress but TypeScript is more your style, there is also a TypeScript version maintained on [GitHub](https://github.com/gatsbyjs/gatsby-starter-wordpress-homepage-ts).
+This version of the homepage starter is written in JavaScript. A TypeScript version is also available on [GitHub](https://github.com/gatsbyjs/gatsby-starter-wordpress-homepage-ts).
 
-## Quick start
+## Architecture Overview
 
-You will need a new or existing WordPress instance to use this starter.
-This starter requires the following plugins to be installed in your WordPress instance:
+This project consists of two main services:
 
-- [WPGatsby][]
-- [WPGraphQL][]
-- [Advanced Custom Fields][]
-- [WPGraphQL for Advanced Custom Fields][]
+1. **Strapi CMS** - A headless CMS for managing content (homepage sections, blog posts, forms)
+2. **Gatsby Frontend** - A static site generator that builds your site from Strapi content
 
-Once these plugins are installed, you'll need the URL of the GraphQL endpoint for configuration.
+Both services run independently and communicate via Strapi's REST or GraphQL API.
 
-[wpgatsby]: https://wordpress.org/plugins/wp-gatsby/
-[wpgraphql]: https://wordpress.org/plugins/wp-graphql/
-[advanced custom fields]: https://wordpress.org/plugins/advanced-custom-fields/
-[wpgraphql for advanced custom fields]: https://github.com/wp-graphql/wp-graphql-acf
+## Quick Start
+
+### Prerequisites
+
+- Node.js >= 18.0.0
+- Yarn or npm
+- PostgreSQL, MySQL, SQLite, or MongoDB (for Strapi database)
+
+### 1. Set up Strapi CMS
+
+First, you'll need to set up a Strapi instance. You can either:
+
+- **Run Strapi locally** (recommended for development)
+- **Use an existing Strapi instance**
+- **Deploy Strapi to a hosting provider**
+
+#### Running Strapi Locally
+
+```sh
+# Clone or create a new Strapi project
+npx create-strapi-app my-strapi-cms --quickstart
+
+# Start Strapi (default port 1337)
+cd my-strapi-cms
+npm run develop
+```
+
+Strapi will open at `http://localhost:1337/admin`. Create your admin user when prompted.
+
+#### Configure Strapi Content Types
+
+After Strapi is running, you'll need to create the following content types via the Strapi admin panel:
+
+**Content Types to Create:**
+
+1. **Homepage** (Single Type)
+   - Title (Text)
+   - Description (Text)
+   - Image (Media)
+   - Hero Section (Component)
+   - Features (Components - Repeatable)
+   - Benefits (Components - Repeatable)
+   - Testimonials (Components - Repeatable)
+   - Stats (Components - Repeatable)
+   - CTA Section (Component)
+
+2. **Blog Post** (Collection Type)
+   - Title (Text)
+   - Slug (UID)
+   - Excerpt (Text)
+   - Content (Rich Text)
+   - Image (Media)
+   - Author (Relation to User)
+   - Published Date (Date)
+
+3. **Popup Form** (Collection Type)
+   - Title (Text)
+   - Description (Text)
+   - Form Fields (JSON or Components)
+   - Display Rules (JSON)
+
+See [docs/strapi-setup.md](./docs/strapi-setup.md) for detailed content type schemas and component structures.
+
+#### Configure Strapi API Permissions
+
+In the Strapi admin:
+
+1. Go to **Settings** > **Users & Permissions** > **Roles** > **Public**
+2. Enable the following permissions for public access:
+   - **Homepage**: `find`, `findOne`
+   - **Blog-post**: `find`, `findOne`
+   - **Popup-form**: `find`, `findOne`
+3. Save the changes
+
+### 2. Set up the Gatsby Frontend
 
 1. **Create a Gatsby site**
 
    Use the Gatsby CLI to get started locally:
 
-   ```sh repo
+   ```sh
    npx gatsby new my-homepage https://github.com/gatsbyjs/gatsby-starter-wordpress-homepage
+   cd my-homepage
    ```
 
-1. **Import content to your WordPress instance**
+2. **Configure environment variables**
 
-   - In your WordPress Admin, navigate to _Custom Fields_ > _Tools_ and upload the `data/acf-field-groups.json` file in the _Import Field Groups_ form and click _Import File_.
-   - Under _Pages_, create a new page called "Homepage."
-   - Ensure that the Homepage imported into WordPress is set to be your site's "Homepage" by going to _Settings_ > _Reading_ and setting the _Your homepage displays_ field to _A static page_ and select _Homepage_ from the dropdown.
-   - Navigate back to the Homepage, where you should see the custom field groups for the homepage and you can add your own content.
-   - Finally, go to _GraphQL_ > _Settings_ and copy the endpoint for the GraphQL API (e.g. https://example.com/graphql) and create a `.env` file with `WPGRAPHQL_URL="<your-graphql-endpoint-url>"`.
+   Create `.env.development` and `.env.production` files in your Gatsby project root:
 
-1. **Start developing**
+   ```sh
+   cp .env.EXAMPLE .env.development
+   ```
 
-   In your site directory, start the development server:
+   Update the variables with your Strapi details:
+
+   ```
+   STRAPI_API_URL=http://localhost:1337
+   STRAPI_API_TOKEN=your_api_token_here
+   ```
+
+   To generate an API token in Strapi:
+   - Go to **Settings** > **API Tokens** > **Create new API Token**
+   - Name: "Gatsby Frontend"
+   - Token type: "Read-only"
+   - Token duration: "Unlimited"
+   - Copy the generated token
+
+3. **Start developing**
+
+   Make sure Strapi is running, then start the Gatsby development server:
 
    ```sh
    yarn start
@@ -54,68 +137,135 @@ Once these plugins are installed, you'll need the URL of the GraphQL endpoint fo
 
    Your site should now be running at <http://localhost:8000>
 
-1. **Open the source code and start editing**
+4. **Open the source code and start editing**
 
-## Deploy your site
+   Edit content in Strapi CMS, and Gatsby will automatically rebuild the affected pages.
 
-Once your content is available in WordPress, deploy your site to [Gatsby Cloud](https://gatsbyjs.com/products/cloud):
+## Running Both Services
+
+For local development, you'll need to run both Strapi and Gatsby:
+
+```sh
+# Terminal 1 - Run Strapi
+cd my-strapi-cms
+npm run develop
+
+# Terminal 2 - Run Gatsby
+cd my-homepage
+yarn start
+```
+
+**Pro Tip:** Use a tool like [concurrently](https://www.npmjs.com/package/concurrently) to run both services with a single command:
+
+```json
+{
+  "scripts": {
+    "dev": "concurrently \"cd ../my-strapi-cms && npm run develop\" \"gatsby develop\""
+  }
+}
+```
+
+## Migrating from WordPress
+
+If you're migrating from a WordPress site, see the [Migration Guide](./docs/wordpress-migration.md) for detailed instructions on using the WordPress-to-Strapi migration script.
+
+**Quick migration steps:**
+
+1. Export your WordPress content via WP-CLI or the WordPress admin
+2. Run the migration script: `node scripts/migrate-wordpress-to-strapi.js`
+3. Review and verify the migrated content in Strapi
+4. Update your Gatsby environment variables to point to Strapi
+
+See [docs/wordpress-migration.md](./docs/wordpress-migration.md) for complete details.
+
+## Deploy Your Site
+
+### Deploy Strapi
+
+Strapi can be deployed to various platforms:
+
+- [Strapi Cloud](https://strapi.io/cloud)
+- [Heroku](https://strapi.io/documentation/developer-docs/latest/setup-deployment-guides/deployment/hosting-guides/heroku.html)
+- [AWS](https://strapi.io/documentation/developer-docs/latest/setup-deployment-guides/deployment/hosting-guides/amazon-aws.html)
+- [DigitalOcean](https://strapi.io/documentation/developer-docs/latest/setup-deployment-guides/deployment/hosting-guides/digitalocean.html)
+- Any VPS with Node.js support
+
+**Important:** Make sure to:
+1. Use a production database (PostgreSQL recommended)
+2. Set `NODE_ENV=production`
+3. Configure proper environment variables
+4. Set up SSL/HTTPS
+5. Configure CORS to allow your Gatsby domain
+
+### Deploy Gatsby
+
+Once Strapi is deployed and accessible, deploy your Gatsby site to [Gatsby Cloud](https://gatsbyjs.com/products/cloud):
 
 1. Push your local site to a new repo in either GitHub, GitLab, or Bitbucket
-1. Log into your [Gatsby Cloud Dashboard][] and click on **Add a site**
-1. Use the **Import from a Git repository** option to find your site
-1. Add the environment variables from your `.env.production` file to Gatsby Cloud during setup
-1. Click **Build site** and your site should start building
+2. Log into your [Gatsby Cloud Dashboard][] and click on **Add a site**
+3. Use the **Import from a Git repository** option to find your site
+4. Add the environment variables from your `.env.production` file to Gatsby Cloud during setup:
+   - `STRAPI_API_URL` - Your production Strapi URL
+   - `STRAPI_API_TOKEN` - Your production API token
+5. Click **Build site** and your site should start building
 
 For a more detailed walkthrough, see the tutorial on how to [build your site with Gatsby Cloud][tutorial].
 
 [gatsby cloud dashboard]: https://gatsbyjs.com/dashboard
 [tutorial]: https://www.gatsbyjs.com/docs/tutorial/part-1/#build-your-site-with-gatsby-cloud
 
-### Deploy without using the CLI
+### Setting up Gatsby Cloud Preview
 
-Alternatively, you can deploy this starter directly to Gatsby Cloud.
+To enable live preview in Gatsby Cloud:
 
-Note that you will need to set up your content in WordPress manually.
+1. In your Strapi admin, install the [Gatsby Preview plugin](https://market.strapi.io/plugins/strapi-plugin-gatsby-preview)
+2. Configure the plugin with your Gatsby Cloud webhook URL
+3. Follow the [Gatsby Cloud Preview documentation](https://support.gatsbyjs.com/hc/en-us/articles/360056720091-Preview-Setup)
 
-[![Deploy to Gatsby](https://www.gatsbyjs.com/deploynow.svg "Deploy to Gatsby")](https://www.gatsbyjs.com/dashboard/deploynow?url=https://github.com/gatsbyjs/gatsby-starter-wordpress-homepage)
-
-## Setting up Gatsby Cloud Preview
-
-To use Gatsby Cloud Preview with this site, see the documentation for
-[Setting up Preview with WPGatsby][].
-
-[setting up preview with wpgatsby]: https://github.com/gatsbyjs/gatsby/blob/master/packages/gatsby-source-wordpress/docs/tutorials/configuring-wp-gatsby.md#setting-up-preview
-
-## What's included?
+## What's Included?
 
 ```sh
 ├── README.md
 ├── gatsby-config.js
 ├── gatsby-node.js
 ├── src
-│   ├── components
-│   ├── pages
-│   ├── colors.css.ts
-│   ├── styles.css.ts
-│   └── theme.css.ts
+│   ├── components
+│   ├── pages
+│   ├── templates
+│   ├── colors.css.ts
+│   ├── styles.css.ts
+│   └── theme.css.ts
+├── docs
+│   ├── strapi-setup.md
+│   ├── editor-workflows.md
+│   ├── wordpress-migration.md
+│   └── troubleshooting.md
 └── .env.EXAMPLE
 ```
 
-1. **`gatsby-config.js`**: [Gatsby config][] file that includes plugins required for this starter.
-1. **`gatsby-node.js`**: [Gatsby Node][] config file that creates an abstract data model for the homepage content.
-1. **`src/`**: The source directory for the starter, including pages, components, and [Vanilla Extract][] files for styling.
+1. **`gatsby-config.js`**: [Gatsby config][] file that includes the Strapi source plugin and other required plugins.
+2. **`gatsby-node.js`**: [Gatsby Node][] config file that creates an abstract data model for the homepage content.
+3. **`src/`**: The source directory for the starter, including pages, components, and [Vanilla Extract][] files for styling.
+4. **`docs/`**: Detailed documentation for setup, workflows, and troubleshooting.
 
 [gatsby config]: https://www.gatsbyjs.com/docs/reference/config-files/gatsby-config/
 [gatsby node]: https://www.gatsbyjs.com/docs/reference/config-files/gatsby-node/
 [vanilla extract]: https://vanilla-extract.style/
 
-## How to
+## Editor Workflows
 
-### Update the color theme
+For detailed information on managing content in Strapi, see:
 
-To update the colors used in this starter, edit the `src/colors.css.ts` file.
+- [Editor Workflows Guide](./docs/editor-workflows.md) - Managing homepage sections, blog posts, and forms
+- [Strapi Setup Guide](./docs/strapi-setup.md) - Content type schemas and configuration
 
-```.ts
+## How To
+
+### Update the Color Theme
+
+To update the colors used in this starter, edit the `src/colors.css.ts` file:
+
+```ts
 // src/colors.css.ts
 export const colors = {
   background: "#fff",
@@ -125,224 +275,91 @@ export const colors = {
   active: "#001d3d",
   black: "#000",
 }
-
 ```
 
 If you'd like to add additional colors, add additional keys to this object.
 This file is imported into `src/theme.css.ts` and creates CSS custom properties, that can be imported and used in other `.css.ts` files.
 
-The UI components file `src/components/ui.js` imports styles from `src/components/ui.css.ts`. You can see how the theme and color values are being used in this file.
-
-### Add your logo
+### Add Your Logo
 
 ![Logo](./docs/images/logo.png)
 
 Replace the `src/components/brand-logo.js` component with your own brand logo.
-If you have an SVG version, it can be rendered inline as a React component, following the example in this file. Note that SVG attributes will need to be camel cased for JSX.
+If you have an SVG version, it can be rendered inline as a React component, following the example in this file.
 
 Using an inline SVG for the logo allows it to pick up the colors used in CSS, which is how the logo colors are inverted for the mobile menu.
 
 If you prefer to use an image, use the [`StaticImage`](https://www.gatsbyjs.com/docs/reference/built-in-components/gatsby-plugin-image/#staticimage) component from `gatsby-plugin-image` in place of the SVG in this file.
 
-### Customize headings, buttons, and other styles
+### Customize Headings, Buttons, and Other Styles
 
 ![Headings & Buttons](./docs/images/headings-buttons.png)
 
 To further customize the look and feel of the homepage, edit the UI components in `src/components/ui.js` and styles in `src/components/ui.css.ts`.
 
-### Customize section components
+### Customize Section Components
 
 To customize any of the sections of the homepage, edit the relevant component in `src/components`.
 Most of the styles for these components are handled with shared UI components in `src/components/ui.js`.
 
-### Create custom section components
+### Create Custom Section Components
 
 To create a new type of section in your homepage, you'll want to create a new section component, using the existing components as an example.
-For this example, we'll create a new "Banner" component.
 
-1. First, update your custom fields in WordPress to support the new component
-
-   Under the _Custom Fields_ tab, create a new _Field Group_ and call it "Homepage Banner."
-   For this example, add two text fields: `banner_heading` and `banner_text`.
-   In the _Location_ rules, be sure to show the field group in _Page_ post types.
-   Also ensure that the _Show in GraphQL_ option is enabled for this field.
-
-   Navigate to the _Pages_ tab and edit the Homepage and add content for the new Banner component.
-
-1. Update `gatsby-node.js`
-
-   Edit your site's `gatsby-node.js` file, adding a type for `HomepageBanner` that matches your custom fields in WordPress.
-   This allows the homepage to query the abstract `HomepageBanner` type.
-
-   ```js
-   // in gatsby-node.js
-   exports.createSchemaCustomization = async ({ actions }) => {
-     // ...
-     actions.createTypes(`
-       type HomepageBanner implements Node & HomepageBlock {
-         id: ID!
-         blocktype: String
-         heading: String
-         text: String
-       }
-     `)
-     // ...
-   }
-   // ...
-   exports.onCreateNode = ({ actions, node, createNodeId, createContentDigest }) => {
-   }
-     // ...
-     switch (node.internal.type) {
-       case "WpPage":
-         if (node.slug !== "homepage") return
-         const {
-           homepageHero,
-           homepageCta,
-           statList,
-           testimonialList,
-           productList,
-           logoList,
-           featureList,
-           benefitList,
-           // add the new custom field group here
-           homepageBanner,
-         } = node
-
-         const heroID = createNodeId(`${node.id} >>> HomepageHero`)
-         // create an node id for the field group
-         const bannerID = createNodeId(`${node.id} >>> HomepageBanner`)
-         // ...
-
-         // create a new node for this field group
-         actions.createNode({
-           id: bannerID,
-           internal: {
-             type: "HomepageBanner",
-             contentDigest: createContentDigest(JSON.stringify(homepageBanner)),
-           },
-           parent: node.id,
-           blocktype: "HomepageBanner",
-           heading: homepageBanner.bannerHeading,
-           text: homepageBanner.bannerText,
-         })
-         // ...
-         actions.createNode({
-           ...node,
-           id: createNodeId(`${node.id} >>> Homepage`),
-           internal: {
-             type: "Homepage",
-             contentDigest: node.internal.contentDigest,
-           },
-           parent: node.id,
-           blocktype: "Homepage",
-           image: node.featuredImageId,
-           content: [
-             heroID,
-             logosID,
-             // add your banner content in the postion you would like it to appear on the page
-             bannerID,
-             productsID,
-             featuresID,
-             benefitsID,
-             statsID,
-             testimonialsID,
-             ctaID,
-           ],
-         })
-         // ...
-     }
-   }
-   ```
-
-1. Next, create the Banner component:
-
-   ```jsx fileExt
-   // src/components/banner.js
-   import * as React from "react"
-   import { graphql } from "gatsby"
-   import { Section, Container, Heading, Text } from "./ui"
-
-   export default function Banner(props) {
-     return (
-       <Section>
-         <Container>
-           <Heading>{props.heading}</Heading>
-           <Text>{props.text}</Text>
-         </Container>
-       </Section>
-     )
-   }
-
-   export const query = graphql`
-     fragment HomepageBannerContent on HomepageBanner {
-       id
-       heading
-       text
-     }
-   `
-   ```
-
-1. Export the component from `src/components/sections.js`
-
-   ```js fileExt
-   // src/components/sections.js
-   export { default as HomepageHero } from "./hero"
-   export { default as HomepageFeature } from "./feature"
-   export { default as HomepageFeatureList } from "./feature-list"
-   export { default as HomepageLogoList } from "./logo-list"
-   export { default as HomepageBenefitList } from "./benefit-list"
-   export { default as HomepageTestimonialList } from "./testimonial-list"
-   export { default as HomepageStatList } from "./stat-list"
-   export { default as HomepageCta } from "./cta"
-   export { default as HomepageProductList } from "./product-list"
-
-   // add export for new component
-   export { default as HomepageBanner } from "./banner"
-   ```
-
-1. Add the GraphQL query fragment to the query in `src/pages/index.js`
-
-   ```js fileExt
-   // in src/pages/index.js
-   export const query = graphql`
-     {
-       homepage {
-         id
-         title
-         description
-         image {
-           id
-           url
-         }
-         blocks: content {
-           id
-           blocktype
-           ...HomepageHeroContent
-           ...HomepageFeatureContent
-           ...HomepageFeatureListContent
-           ...HomepageCtaContent
-           ...HomepageLogoListContent
-           ...HomepageTestimonialListContent
-           ...HomepageBenefitListContent
-           ...HomepageStatListContent
-           ...HomepageProductListContent
-           # New component fragment
-           ...HomepageBannerContent
-         }
-       }
-     }
-   `
-   ```
+See the [Creating Custom Sections Guide](./docs/creating-custom-sections.md) for detailed instructions.
 
 ## Troubleshooting
 
-### Errors after making changes to the schema
+### Strapi Connection Issues
 
-If you've made changes to the `gatsby-node.js` file or changes to the WordPress data model, clear the Gatsby cache before running the develop server:
+If Gatsby can't connect to Strapi:
+
+1. Verify Strapi is running: `curl http://localhost:1337/api`
+2. Check your `STRAPI_API_URL` in `.env.development`
+3. Verify the API token is valid in Strapi Settings > API Tokens
+4. Check that public permissions are enabled for your content types
+
+### Clearing Caches
+
+If you're seeing stale content or build errors:
+
+**Clear Gatsby cache:**
+```sh
+yarn clean && yarn start
+```
+
+**Clear Strapi cache:**
+```sh
+# In your Strapi directory
+npm run strapi cache clear
+# Or manually delete .cache folder
+rm -rf .cache
+```
+
+**Regenerate Strapi API Token:**
+1. Go to Settings > API Tokens in Strapi admin
+2. Delete the old token
+3. Create a new token with the same permissions
+4. Update your Gatsby `.env` files
+
+### Content Not Appearing
+
+If content from Strapi isn't showing on your Gatsby site:
+
+1. Verify the content is published in Strapi (not in draft state)
+2. Check that the public role has `find` and `findOne` permissions
+3. Clear Gatsby cache: `yarn clean`
+4. Check the GraphiQL explorer at `http://localhost:8000/___graphql`
+
+### Build Errors After Schema Changes
+
+If you've made changes to the Strapi content types or Gatsby schema:
 
 ```sh
 yarn clean && yarn start
 ```
+
+For more troubleshooting help, see [docs/troubleshooting.md](./docs/troubleshooting.md).
 
 ---
 
@@ -352,6 +369,14 @@ Looking for more guidance? Full documentation for Gatsby lives [on the website](
 
 - **For most developers, we recommend starting with our [in-depth tutorial for creating a site with Gatsby](https://www.gatsbyjs.com/tutorial/).** It starts with zero assumptions about your level of ability and walks through every step of the process.
 - **To dive straight into code samples, head [to our documentation](https://www.gatsbyjs.com/docs/).**
+
+## 🎓 Learning Strapi
+
+New to Strapi? Check out these resources:
+
+- [Strapi Documentation](https://strapi.io/documentation)
+- [Strapi Tutorials](https://strapi.io/resource-center)
+- [Strapi Blog](https://strapi.io/blog)
 
 ## 💫 Deploy
 
