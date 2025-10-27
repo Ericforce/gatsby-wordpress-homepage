@@ -18,40 +18,47 @@ import {
 function Stat(props) {
   return (
     <Box>
-      <Text variant="stat">{props.value}</Text>
-      <Text variant="statLabel">{props.label}</Text>
+      {props.value && <Text variant="stat">{props.value}</Text>}
+      {props.label && <Text variant="statLabel">{props.label}</Text>}
     </Box>
   )
 }
 
 export default function StatList(props) {
+  const stats = props.content || []
+  const links = props.links || []
+
   return (
     <Container width="fullbleed">
       <Section padding={5} radius="large" background="primary">
         <Flex responsive variant="end">
           <Box width="half">
-            {props.icon && (
-              <Icon alt={props.icon.alt} image={props.icon.gatsbyImageData} />
+            {props.icon && props.icon.gatsbyImageData && (
+              <Icon alt={props.icon.alt || ""} image={props.icon.gatsbyImageData} />
             )}
-            <Heading>
-              {props.kicker && <Kicker>{props.kicker}</Kicker>}
-              {props.heading}
-            </Heading>
+            {(props.heading || props.kicker) && (
+              <Heading>
+                {props.kicker && <Kicker>{props.kicker}</Kicker>}
+                {props.heading}
+              </Heading>
+            )}
             {props.text && <Text variant="lead">{props.text}</Text>}
             <FlexList wrap gap={4}>
-              {props.content.map((stat) => (
-                <li key={stat.id}>
-                  <Stat {...stat} />
-                </li>
+              {stats.map((stat, index) => (
+                stat && (
+                  <li key={stat.id || index}>
+                    <Stat {...stat} />
+                  </li>
+                )
               ))}
             </FlexList>
-            <ButtonList links={props.links} reversed />
+            {links.length > 0 && <ButtonList links={links} reversed />}
           </Box>
           <Box width="half">
-            {props.image && (
+            {props.image && props.image.gatsbyImageData && (
               <Nudge right={5} bottom={5}>
                 <GatsbyImage
-                  alt={props.image.alt}
+                  alt={props.image.alt || ""}
                   image={getImage(props.image.gatsbyImageData)}
                 />
               </Nudge>

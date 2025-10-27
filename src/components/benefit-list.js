@@ -14,32 +14,36 @@ import {
 function Benefit(props) {
   return (
     <Box as="li" width="third" padding={4} paddingY={3}>
-      {props.image && (
+      {props.image && props.image.gatsbyImageData && (
         <Icon
-          alt={props.image.alt}
+          alt={props.image.alt || ""}
           image={props.image.gatsbyImageData}
           size="small"
         />
       )}
       <Space size={2} />
-      <Heading variant="subheadSmall">{props.heading}</Heading>
-      <Text>{props.text}</Text>
+      {props.heading && <Heading variant="subheadSmall">{props.heading}</Heading>}
+      {props.text && <Text>{props.text}</Text>}
     </Box>
   )
 }
 
 export default function BenefitList(props) {
+  const benefits = props.content || []
+
   return (
     <Section>
       <Container>
-        <Box center>
-          {props.heading && <Heading>{props.heading}</Heading>}
-          {props.text && <Text variant="lead">{props.text}</Text>}
-        </Box>
+        {(props.heading || props.text) && (
+          <Box center>
+            {props.heading && <Heading>{props.heading}</Heading>}
+            {props.text && <Text variant="lead">{props.text}</Text>}
+          </Box>
+        )}
         <Space size={3} />
         <FlexList gutter={3} variant="start" responsive wrap>
-          {props.content.map((benefit) => (
-            <Benefit key={benefit.id} {...benefit} />
+          {benefits.map((benefit, index) => (
+            benefit && <Benefit key={benefit.id || index} {...benefit} />
           ))}
         </FlexList>
       </Container>
